@@ -1,12 +1,25 @@
 ---
+import Breadcrumb from './Breadcrumb.astro';
+
 interface Props {
   kicker?: string;
   title: string;
   subtitle?: string;
+  /** Du plus général au plus précis. Le dernier = la page courante. */
   breadcrumb: { label: string; href?: string }[];
+  lang?: 'fr' | 'en';
 }
 
-const { kicker, title, subtitle, breadcrumb } = Astro.props;
+const { kicker, title, subtitle, breadcrumb, lang = 'fr' } = Astro.props;
+
+// Le dernier maillon n'a historiquement pas de `href` dans les pages
+// appelantes — le composant en attend un (le schema Schema.org exige une URL
+// à chaque position). On retombe sur l'URL courante plutôt que d'aller
+// retoucher les seize pages qui passent déjà cette prop.
+const crumbs = breadcrumb.map((c) => ({
+  label: c.label,
+  href: c.href ?? Astro.url.pathname,
+}));
 ---
 <section class="relative overflow-hidden bg-gradient-to-b from-cream-50 to-cream-100 pt-16 pb-20">
   <div class="absolute inset-0 pointer-events-none opacity-20">
@@ -19,18 +32,7 @@ const { kicker, title, subtitle, breadcrumb } = Astro.props;
   </div>
 
   <div class="relative max-w-7xl mx-auto px-6">
-    <nav class="text-xs text-ink-500 mb-6" aria-label="Fil d'Ariane">
-      {breadcrumb.map((item, i) => (
-        <>
-          {i > 0 && <span class="mx-2">/</span>}
-          {item.href ? (
-            <a href={item.href} class="hover:text-forest-700">{item.label}</a>
-          ) : (
-            <span class="text-forest-700">{item.label}</span>
-          )}
-        </>
-      ))}
-    </nav>
+    <Breadcrumb items={crumbs} lang={lang} class="text-xs text-ink-500 mb-6" />
 
     {kicker && (
       <div class="text-xs uppercase tracking-[0.25em] text-forest-600 font-medium mb-3">

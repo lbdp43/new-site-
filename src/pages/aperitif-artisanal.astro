@@ -20,6 +20,7 @@
  */
 
 import Layout from '../layouts/Layout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import { site } from '../data/site';
 
 const title = "Apéritif artisanal aux plantes — Le guide de l'apéritif maison | La Brasserie des Plantes";
@@ -130,10 +131,11 @@ const familles = [
 >
   <!-- Breadcrumb -->
   <div class="bg-cream-50 py-5 border-b border-forest-100/60">
-    <div class="max-w-5xl mx-auto px-6 text-xs text-ink-500">
-      <a href="/" class="hover:text-forest-700">Accueil</a>
-      <span class="mx-2">/</span>
-      <span class="text-forest-700">Apéritif artisanal</span>
+    <div class="max-w-5xl mx-auto px-6">
+      <Breadcrumb items={[
+        { label: 'Accueil', href: '/' },
+        { label: 'Apéritif artisanal', href: '/aperitif-artisanal' },
+      ]} />
     </div>
   </div>
 

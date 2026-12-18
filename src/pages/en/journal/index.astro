@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
 import Layout from '../../../layouts/Layout.astro';
 import InstagramFeed from '../../../components/InstagramFeed.astro';
 import { site } from '../../../data/site';
@@ -34,6 +35,16 @@ const blogSchema = {
   schema={[breadcrumb, blogSchema]}
   noindex={true}
 >
+  <!-- Fil d'Ariane -->
+  <div class="bg-cream-50 py-5 border-b border-forest-100/60">
+    <div class="max-w-6xl mx-auto px-6">
+      <Breadcrumb lang="en" items={[
+        { label: 'Home', href: '/en/' },
+        { label: 'Journal', href: '/en/journal' },
+      ]} />
+    </div>
+  </div>
+
   <section class="py-16 bg-white">
     <div class="max-w-6xl mx-auto px-6 text-center mb-12">
       <div class="text-[10px] uppercase tracking-[0.35em] text-gold-600 font-medium mb-3">

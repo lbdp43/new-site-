@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import Breadcrumb from '../../components/Breadcrumb.astro';
 import Layout from '../../layouts/Layout.astro';
 import InstagramFeed from '../../components/InstagramFeed.astro';
 import BlogHeroIntro from '../../components/BlogHeroIntro';
@@ -42,6 +43,16 @@ const blogSchema = {
   schema={[breadcrumb, blogSchema]}
   noindex={true}
 >
+  <!-- Fil d'Ariane -->
+  <div class="bg-cream-50 py-5 border-b border-forest-100/60">
+    <div class="max-w-6xl mx-auto px-6">
+      <Breadcrumb items={[
+        { label: 'Accueil', href: '/' },
+        { label: 'Actualité', href: '/blog' },
+      ]} />
+    </div>
+  </div>
+
   <!-- Hero éditorial — entrée staggered (flou → net) -->
   <div class="bg-white">
     <BlogHeroIntro

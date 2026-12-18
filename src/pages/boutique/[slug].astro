@@ -1,5 +1,6 @@
 ---
 import { getEntry, render } from 'astro:content';
+import Breadcrumb from '../../components/Breadcrumb.astro';
 import Layout from '../../layouts/Layout.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import { Awards } from '@/components/ui/award';
@@ -221,14 +222,13 @@ const pageTitle = seoTitleFull.length <= 60 ? seoTitleFull : product.name;
 >
   <!-- Fil d'Ariane -->
   <div class="bg-cream-50 py-5 border-b border-forest-100/60">
-    <div class="max-w-7xl mx-auto px-6 text-xs text-ink-500">
-      <a href="/" class="hover:text-forest-700">Accueil</a>
-      <span class="mx-2">/</span>
-      <a href="/boutique" class="hover:text-forest-700">Boutique</a>
-      <span class="mx-2">/</span>
-      <a href={`/boutique#${product.range}`} class="hover:text-forest-700">{rangeInfo.name}</a>
-      <span class="mx-2">/</span>
-      <span class="text-forest-700">{product.name}</span>
+    <div class="max-w-7xl mx-auto px-6">
+      <Breadcrumb items={[
+        { label: 'Accueil', href: '/' },
+        { label: 'Boutique', href: '/boutique' },
+        { label: rangeInfo.name, href: `/boutique#${product.range}` },
+        { label: product.name, href: `/boutique/${product.slug}` },
+      ]} />
     </div>
   </div>
 

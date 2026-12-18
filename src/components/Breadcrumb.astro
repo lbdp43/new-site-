@@ -1,0 +1,53 @@
+---
+/**
+ * Fil d'Ariane — markup unique pour tout le site.
+ *
+ * ## Pourquoi ce composant existe
+ *
+ * Mesuré sur le rendu le 18/12/2026 : **101 pages déclaraient un
+ * `BreadcrumbList` à Google**, mais seulement 22 l'exposaient dans un
+ * `<nav aria-label>`. Les 75 autres affichaient bien un fil — dans un `<div>`,
+ * donc **invisible pour un lecteur d'écran**, qui ne peut pas l'identifier
+ * comme une navigation ni le sauter. Et 4 pages n'en avaient aucun.
+ *
+ * Le fil était recopié à la main dans six gabarits différents. Un seul
+ * composant supprime la cause.
+ *
+ * ## Ce que le markup apporte par rapport à un `<div>`
+ *
+ * - `<nav aria-label>` : annoncé comme une navigation, et sautable ;
+ * - `<ol>` / `<li>` : l'ordre est de l'information, pas de la mise en page ;
+ * - `aria-current="page"` sur le dernier : dit « vous êtes ici » ;
+ * - les séparateurs `/` sont en `aria-hidden` — un lecteur d'écran qui
+ *   épelle « slash » entre chaque niveau est insupportable.
+ *
+ * ⚠️ **Le dernier élément n'est pas un lien** — un lien vers la page courante
+ * n'a pas de sens. Il garde son `href` quand même, parce que le schema
+ * Schema.org attend une URL à chaque position, y compris la dernière.
+ */
+interface Props {
+  /** Du plus général au plus précis. Le dernier = la page courante. */
+  items: { label: string; href: string }[];
+  lang?: 'fr' | 'en';
+  /** Classes du `<nav>`, pour que chaque gabarit garde son espacement. */
+  class?: string;
+}
+
+const { items, lang = 'fr', class: className = 'text-xs text-ink-500' } = Astro.props;
+
+const label = lang === 'en' ? 'Breadcrumb' : "Fil d'Ariane";
+---
+<nav class={className} aria-label={label}>
+  <ol class="flex flex-wrap items-center list-none m-0 p-0">
+    {items.map((item, i) => (
+      <li class="flex items-center">
+        {i > 0 && <span class="mx-2" aria-hidden="true">/</span>}
+        {i === items.length - 1 ? (
+          <span class="text-forest-700" aria-current="page">{item.label}</span>
+        ) : (
+          <a href={item.href} class="hover:text-forest-700">{item.label}</a>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

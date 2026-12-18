@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
 import { site } from '../data/site';
 import reviewsData from '../data/wecandoo-reviews.json';
 import { getEntry } from 'astro:content';
@@ -188,6 +189,17 @@ const fmtDate = (iso: string) => {
   </section>
 
   <!-- LES DEUX ATELIERS -->
+  <!-- Fil d'Ariane — placé APRÈS le hero : celui-ci est une vidéo plein
+       écran, un bandeau au-dessus casserait l'entrée immersive. -->
+  <div class="bg-cream-50 py-5 border-b border-forest-100/60">
+    <div class="max-w-6xl mx-auto px-6">
+      <Breadcrumb items={[
+        { label: 'Accueil', href: '/' },
+        { label: 'Ateliers', href: '/ateliers' },
+      ]} />
+    </div>
+  </div>
+
   <section id="workshops" class="py-20 md:py-24 bg-cream-50">
     <div class="max-w-6xl mx-auto px-6">
       <div class="text-center mb-14 max-w-3xl mx-auto">

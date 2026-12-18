@@ -1,5 +1,6 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
 import ProductCard from '../../../components/ProductCard.astro';
 import { AwardBadge, type AwardType } from '../../../components/ui/award-badge';
 import AddToCartButton from '../../../components/cart/AddToCartButton';
@@ -128,14 +129,13 @@ const parsedAwards = awardsList.map(parseAward);
 >
   <!-- Breadcrumb -->
   <div class="bg-cream-50 py-5 border-b border-forest-100/60">
-    <div class="max-w-7xl mx-auto px-6 text-xs text-ink-500">
-      <a href="/en/" class="hover:text-forest-700">Home</a>
-      <span class="mx-2">/</span>
-      <a href="/en/shop" class="hover:text-forest-700">Shop</a>
-      <span class="mx-2">/</span>
-      <a href={`/en/shop#${product.range}`} class="hover:text-forest-700">{rangesEn[product.range]}</a>
-      <span class="mx-2">/</span>
-      <span class="text-forest-700">{product.name}</span>
+    <div class="max-w-7xl mx-auto px-6">
+      <Breadcrumb lang="en" items={[
+        { label: 'Home', href: '/en/' },
+        { label: 'Shop', href: '/en/shop' },
+        { label: rangesEn[product.range], href: `/en/shop#${product.range}` },
+        { label: product.name, href: `/en/shop/${product.slug}` },
+      ]} />
     </div>
   </div>
 
