@@ -10,6 +10,20 @@
 
 
 
+## 📊 Où en est le site — `docs/tableau-de-bord.md`
+
+**L'endroit unique** pour savoir ce qui est fait, ce qui reste et ce qu'on peut
+faire : ce qui bloque la bascule, ce qui attend un arbitrage de Guillaume, et
+ce que Claude peut faire seul. Créé le 18/12/2026, parce que l'information
+était éparpillée entre ce fichier, `docs/bascule-www.md`, cinq rapports
+d'audit et des bouts de conversation.
+
+⚠️ **Le tenir à jour dans le même commit** que toute modification
+non-triviale, au même titre que ce fichier. Un tableau de bord en retard sur
+la réalité est pire que pas de tableau de bord.
+
+---
+
 Site vitrine + e-commerce pour une marque de liqueurs artisanales (Haute-Loire).
 Front-end Astro statique sur Vercel, branché à un WordPress existant via la
 WooCommerce Store API. Objectif : le front-end est entièrement custom mais les
@@ -898,10 +912,18 @@ Chaque produit a un `wcId` (ID numérique WooCommerce).
 `/wp-json/*` depuis un navigateur, et expose les en-têtes `Cart-Token` /
 `Nonce` du panier.
 
-**Version installée sur le WP live : 1.1.0** (capture d'écran de l'admin,
-21/09/2026) — elle n'autorise que `test.` et localhost.
+✅ **1.4.0 installé sur le WP live ET dans le dépôt — ils sont alignés.**
+Relevé en direct via `wp_list_plugins` le 18/12/2026 : version `1.4.0`,
+modifiée le 22/09/2026, active. Sa description confirme les origines
+autorisées : `www.` + apex + `test.` + `localhost:4321`.
 
-**Version dans le dépôt : 1.3.0** — deux apports par rapport à l'installée :
+⚠️ **Cette section affirmait « 1.1.0 installé / 1.3.0 dans le dépôt » — c'était
+faux**, et ça laissait croire qu'il restait un téléversement à faire avant la
+bascule. Il n'en reste aucun. La version installée avait été lue sur une
+capture d'écran de septembre et jamais revérifiée, alors que le MCP WordPress
+donne la réponse en une requête. **Relever, ne pas supposer.**
+
+**Historique des versions** — ce que chacune a apporté :
 
 - **1.2.0** ajoute `www.` et l'apex aux origines. ⚠️ **Téléversable dès
   maintenant** sans attendre la bascule : autoriser une origine qui n'existe
@@ -972,8 +994,32 @@ moyen d'accéder au WP — et il ne marchait pas.
 
 ## 🧩 Inventaire réel du WordPress (22/09/2026)
 
-**33 extensions actives**, relevées via `wp_list_plugins`. Ce que ça corrige
-et ce que ça révèle :
+**32 extensions actives**, relevées via `wp_list_plugins`.
+
+⚠️ **Relevé refait le 18/12/2026, et la liste a bougé** : ce fichier disait 33.
+**SumUp a disparu**, et huit extensions sont apparues depuis septembre (AI
+Provider for Anthropic, Enable Media Replace, Force Regenerate Thumbnails,
+Increase Maximum Upload File Size, SVG Support, Use Any Font, WooCommerce
+Analytics, IONOS Single Sign-On). Ne pas se fier à un décompte daté : le
+relever.
+
+### 🔴 PHP 8.0.30 — non maintenu depuis novembre 2023
+
+Découvert le 18/12/2026, **non pas en lisant un réglage** (le MCP n'y donne pas
+accès) **mais par un effet de bord** : trois extensions refusent de se mettre à
+jour avec le motif « requires PHP version 8.3, but the version installed is
+8.0.30 » — **Age Gate** (la vérification d'âge, obligatoire pour l'alcool),
+Contact Form 7 et Flamingo.
+
+PHP 8.0 ne reçoit plus aucun correctif de sécurité. Sur un site qui encaisse
+des paiements, c'est à traiter. À faire monter chez IONOS en 8.2 ou 8.3,
+**avant la bascule et avec une sauvegarde récente** — un saut de version PHP
+peut casser une extension.
+
+ℹ️ **Neuf extensions ont une mise à jour en attente**, dont PayPal
+(2.0.31 → 2.0.33) et WP Fastest Cache. À faire après la sauvegarde.
+
+### Ce que le relevé de septembre corrigeait
 
 ### ❌ Trois erreurs de cette doc, corrigées
 
@@ -1240,6 +1286,7 @@ remplacer le contenu de la colonne gauche.
 | `.github/workflows/deploy-ionos.yml` | Build + envoi SFTP vers un mutualisé. **Manuel** (`workflow_dispatch`), non configuré. Voir `docs/hebergement-ionos.md`. |
 | `scripts/verify-cloudflare-config.mjs` | **Filet de sécurité du plan 301**, indépendant de l'hébergeur. Trois contrôles, qui **font échouer le build** : (1) les redirections de `vercel.json` sont fidèlement traduites, testées sur 156 URL avec ET sans slash final ; (2) 23 pages vivantes ne sont capturées par aucune règle ; (3) **aucune URL réellement publiée par le WordPress ne tombe en 404** — lues dans `docs/wordpress-urls.txt`. |
 | `docs/wordpress-urls.txt` | **Jeu de test, pas de la doc.** Les URL réelles du WordPress live, relevées depuis son sitemap SEOPress. Historiquement copiées à la main par Guillaume, faute d'accès au domaine. ✅ **Depuis le 18/12/2026, le domaine RÉPOND depuis l'environnement de dev** (photos produit téléchargées en direct) — on peut donc relever une URL soi-même, et le MCP WooCommerce donne les produits. ⚠️ Incomplet : il manque encore les articles, catégories et étiquettes du blog WP. |
+| `docs/tableau-de-bord.md` | **L'état du projet en un endroit** : fait / reste / possible, avec la preuve de chaque vérification et le partage « toi / moi ». À tenir à jour dans le même commit que toute modification non-triviale. |
 | `docs/cloudflare-pages.md` | Plan de repli Cloudflare Pages en 5 étapes (migration envisagée puis écartée le 21/09/2026) |
 | `docs/hebergement-ionos.md` | Option « vitrine sur un mutualisé Apache » — outillée en décembre 2026, **préparée mais pas activée**. Étapes côté IONOS, et ce qu'on y perd. |
 | `wordpress-plugin/astro-cors/astro-cors.php` | Plugin WP pour autoriser CORS depuis Astro |
