@@ -4,7 +4,7 @@
 # Cloudflare évalue de haut en bas, première règle gagnante :
 # les règles exactes passent avant les règles à joker.
 
-# --- 53 règles exactes ---
+# --- 54 règles exactes ---
 /shop/lalchimie-vegetale  /boutique/alchimie-vegetale  301
 /shop/lalchimie-vegetale-cuvee-michel  /boutique/alchimie-cuvee-michel  301
 /shop/lherbe-des-druides  /boutique/herbe-des-druides  301
@@ -16,6 +16,7 @@
 /shop/le-nectar-dostara  /boutique/nectar-ostara  301
 /shop/la-fleche-ardente  /boutique/fleche-ardente  301
 /shop/la-lime-des-pres  /boutique/lime-des-pres  301
+/shop/le-reconfort-dantan  /boutique/reconfort-dantan  301
 /shop/la-pralicoquine  /boutique/pralicoquine  301
 /shop/le-menthor  /boutique/menthor  301
 /shop/zeleste  /boutique/zeleste  301
@@ -59,7 +60,7 @@
 /en/journal/cbd-et-plantes-lumiere-obscure  /en/journal  301
 /en/journal/cbd-et-plantes-lumiere-obscure/  /en/journal  301
 
-# --- 33 règles à joker ---
+# --- 34 règles à joker ---
 /shop/lalchimie-vegetale/*  /boutique/alchimie-vegetale  301
 /shop/lalchimie-vegetale-cuvee-michel/*  /boutique/alchimie-cuvee-michel  301
 /shop/lherbe-des-druides/*  /boutique/herbe-des-druides  301
@@ -71,6 +72,7 @@
 /shop/le-nectar-dostara/*  /boutique/nectar-ostara  301
 /shop/la-fleche-ardente/*  /boutique/fleche-ardente  301
 /shop/la-lime-des-pres/*  /boutique/lime-des-pres  301
+/shop/le-reconfort-dantan/*  /boutique/reconfort-dantan  301
 /shop/la-pralicoquine/*  /boutique/pralicoquine  301
 /shop/le-menthor/*  /boutique/menthor  301
 /shop/zeleste/*  /boutique/zeleste  301

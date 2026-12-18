@@ -838,15 +838,52 @@ gitignore. Ne **jamais** commiter de secret.
   `featuredProducts`, `productsBySlug`, types `Product` / `ProductRange`)
   reste identique, zéro changement côté 14 fichiers consommateurs.
 
-**Flux ajout nouveau produit** :
-1. Création côté WooCommerce (nom, prix, variations, stock) — comme d'habitude
-2. Au prochain build, `sync-wc-stock.mjs` détecte le nouveau `wcId`, crée un
-   stub `src/content/products/<slug>.md` avec `draft: true`
-3. Guillaume/Étienne ouvre `/admin/` → collection "Produits" → la
-   nouvelle fiche apparaît avec badge "draft"
-4. Remplit les champs éditoriaux (description, tasting, photos par
-   contenance, serving…) → passe `draft: false` → Publish
-5. Commit auto → Vercel redeploy → fiche publique en 90s
+### 🔴 Flux ajout nouveau produit — la version documentée NE MARCHE PAS
+
+**Ce fichier a longtemps décrit ce flux, et il est structurellement
+impossible.** Conservé ici en tant que mise en garde :
+
+> ~~2. Au prochain build, `sync-wc-stock.mjs` détecte le nouveau `wcId`, crée
+> un stub `src/content/products/<slug>.md` avec `draft: true`~~
+> ~~3. Guillaume/Étienne ouvre `/admin/` → la nouvelle fiche apparaît avec un
+> badge "draft"~~
+
+**Pourquoi c'est faux** (établi le 18/12/2026, sur le cas réel du **Réconfort
+d'Antan**, créé sur le WordPress le 01/12 et jamais apparu côté Astro) :
+
+1. le script écrit bien le stub, avec `writeFileSync`, dans
+   `src/content/products/` ;
+2. sur Vercel, cela écrit sur le **disque du conteneur de build** ;
+3. ce disque est **détruit** à la fin du build, et rien n'est commité vers
+   GitHub ;
+4. or **Sveltia CMS lit GitHub**, pas la sortie du build.
+
+Le stub est donc créé puis jeté à chaque build, sans jamais atteindre
+`/admin/`. L'auto-draft ne fonctionne que si quelqu'un lance le build
+**en local, avec les clés WC, puis commite** — ce que personne ne fait.
+
+⚠️ **Ne pas « re-tester » en déclenchant un build Vercel** : il passera, et
+le stub n'apparaîtra toujours pas. Le mécanisme n'est pas cassé, il est mal
+câblé par construction.
+
+**Le flux qui marche aujourd'hui** :
+1. Création côté WooCommerce (nom, prix, variations, stock, photos)
+2. **Guillaume demande à Claude d'ajouter la fiche.** Claude lit le produit
+   via le MCP WooCommerce (`wp_wc_get_product`), télécharge les photos,
+   écrit le `.md`, met à jour les compteurs et la redirection 301, commite.
+3. Vercel redéploie → fiche publique en 90 s, et le commit laisse la trace
+   de ce qui a été fait.
+
+⛔ **Correctif de fond à faire** : une tâche programmée (GitHub Action) qui
+exécute la synchronisation et **renvoie le stub vers GitHub**. C'est la seule
+façon de rendre le flux automatique sans passer par Claude.
+
+🔑 **Et une conséquence qu'on oublie** : un nouveau produit WooCommerce publie
+une **nouvelle URL `/shop/<slug>/`**, qui tombera en 404 le jour de la bascule
+si personne n'ajoute la redirection dans `vercel.json`. Même classe de
+problème que le renommage `lessence-des-cimes`. **Ajouter l'URL à
+`docs/wordpress-urls.txt` dans le même commit** : le garde-fou du build la
+contrôlera alors à chaque fois.
 
 Chaque produit a un `wcId` (ID numérique WooCommerce).
 
@@ -1195,11 +1232,15 @@ remplacer le contenu de la colonne gauche.
 | `docs/cms-admin.md` | Guide utilisateur du CMS (auth GitHub, rédaction, SEO) |
 | `astro.config.mjs` | Config Astro + filtre sitemap (exclut /panier, /commande, /admin) + priorités différenciées + locales sitemap **alignées sur les codes courts** (`fr`, `en`, `es`, `it` — pas `fr-FR`) pour cohérence avec `getHreflangLinks` HTML |
 | `vercel.json` | **Source de vérité** des en-têtes et des 44 redirections 301. Headers sécurité (HSTS, X-Frame, **CSP enforced** depuis 2026-04-27) + noindex sur `test.*`. Le CSP global est assez permissif pour Sveltia (unpkg, cdn.jsdelivr, auth.sveltia.app, api.github.com) — il n'y a **pas** de règle `/admin/*` séparée, contrairement à ce que disait ce tableau avant le 21/09/2026. |
-| `public/_redirects` + `public/_headers` | **Générés** depuis `vercel.json` au prebuild. Inertes sur Vercel (qui les ignore) — ils n'existent que pour le plan de repli Cloudflare. Ne jamais éditer à la main. |
+| `public/_redirects` + `public/_headers` + `public/.htaccess` | **Générés** depuis `vercel.json` au prebuild, et committés pour être relisibles en diff. Chaque plateforme ignore les fichiers qui ne la concernent pas, donc les **trois cibles** (Vercel, Cloudflare Pages, Apache) restent atteignables sans branche ni build séparé. Ne jamais éditer à la main. |
 | `scripts/generate-cloudflare-config.mjs` | Traduit `vercel.json` → `_redirects` / `_headers` |
+| `scripts/generate-htaccess.mjs` | Traduit `vercel.json` → `.htaccess` (Apache : IONOS, Hostinger…). ⚠️ Retire le slash initial des motifs — cf. la section « Hébergement Apache ». |
+| `scripts/verify-htaccess.mjs` | Pendant Apache de `verify-cloudflare-config.mjs` : mêmes trois contrôles, même jeu de test, sémantique mod_rewrite. **Fait échouer le build.** |
+| `.github/workflows/deploy-ionos.yml` | Build + envoi SFTP vers un mutualisé. **Manuel** (`workflow_dispatch`), non configuré. Voir `docs/hebergement-ionos.md`. |
 | `scripts/verify-cloudflare-config.mjs` | **Filet de sécurité du plan 301**, indépendant de l'hébergeur. Trois contrôles, qui **font échouer le build** : (1) les redirections de `vercel.json` sont fidèlement traduites, testées sur 156 URL avec ET sans slash final ; (2) 23 pages vivantes ne sont capturées par aucune règle ; (3) **aucune URL réellement publiée par le WordPress ne tombe en 404** — lues dans `docs/wordpress-urls.txt`. |
-| `docs/wordpress-urls.txt` | **Jeu de test, pas de la doc.** Les URL réelles du WordPress live, relevées depuis son sitemap SEOPress. Le domaine étant injoignable depuis l'environnement de dev (proxy) et le MCP WordPress verrouillé, elles sont **copiées à la main par Guillaume**. ⚠️ Incomplet : il manque encore les articles, catégories et étiquettes du blog WP. |
+| `docs/wordpress-urls.txt` | **Jeu de test, pas de la doc.** Les URL réelles du WordPress live, relevées depuis son sitemap SEOPress. Historiquement copiées à la main par Guillaume, faute d'accès au domaine. ✅ **Depuis le 18/12/2026, le domaine RÉPOND depuis l'environnement de dev** (photos produit téléchargées en direct) — on peut donc relever une URL soi-même, et le MCP WooCommerce donne les produits. ⚠️ Incomplet : il manque encore les articles, catégories et étiquettes du blog WP. |
 | `docs/cloudflare-pages.md` | Plan de repli Cloudflare Pages en 5 étapes (migration envisagée puis écartée le 21/09/2026) |
+| `docs/hebergement-ionos.md` | Option « vitrine sur un mutualisé Apache » — outillée en décembre 2026, **préparée mais pas activée**. Étapes côté IONOS, et ce qu'on y perd. |
 | `wordpress-plugin/astro-cors/astro-cors.php` | Plugin WP pour autoriser CORS depuis Astro |
 | `blog-audit-report.md` | Audit qualité 28 articles blog FR (2026-04-27) — scoring 100 pts, action queue priorisée |
 | `seo-technical-report.md` | Audit technique site (2026-04-27) — score 81/100, 5 issues pré-bascule www. |
@@ -1488,9 +1529,24 @@ grille n'en affiche que 11. Corrigé le 21/09/2026.
 
 | Ce qu'on compte | Nombre | Comment le recalculer |
 |---|---|---|
-| Références au catalogue | **15** | tous les produits |
-| Liqueurs | **13** | hors `range: accessoire` (coffret + flasque) |
+| Références au catalogue | **16** | tous les produits |
+| Liqueurs | **14** | hors `range: accessoire` (coffret + flasque) |
 | Dans le configurateur de coffret | **11** | hors `accessoire`, `edition-limitee`, et sans `wcId` |
+
+**Mis à jour le 18/12/2026** (ajout du Réconfort d'Antan) : 15 → 16 et 13 → 14.
+Le configurateur **ne bouge pas** — c'est une édition limitée, donc exclue.
+12 occurrences corrigées dans 5 articles FR, 3 articles EN, les deux pages 404
+et `llms.txt`.
+
+ℹ️ Commande pour recalculer sans se fier à ce tableau :
+
+```bash
+node scripts/generate-products.mjs && node -e "
+const p=require('./src/data/products.generated.json').products.filter(x=>!x.draft);
+console.log('références', p.length);
+console.log('liqueurs  ', p.filter(x=>x.range!=='accessoire').length);
+console.log('coffret   ', p.filter(x=>x.range!=='accessoire'&&x.range!=='edition-limitee'&&x.wcId).length);"
+```
 
 ⚠️ Ces chiffres sont **écrits en dur** dans le contenu — aucun n'est dérivé de
 `products.generated.json`. Toute création ou suppression de produit oblige à
@@ -1773,6 +1829,56 @@ Historique :
   press.ts + 4 pages statiques + FAQ). Le grep de vérification ne renvoie
   plus que des matches légitimes (slugs URL, qualifs maison, citations
   externes).
+
+## 🖥️ Hébergement Apache (IONOS, Hostinger) — outillé, pas activé
+
+Guillaume a demandé trois fois, en septembre puis en décembre 2026, si la
+vitrine pouvait être hébergée sur son mutualisé IONOS plutôt que sur Vercel.
+L'option est donc **outillée** plutôt que seulement discutée :
+`generate-htaccess.mjs`, `verify-htaccess.mjs` et un workflow GitHub de
+déploiement SFTP. Mode opératoire : **`docs/hebergement-ionos.md`**.
+
+**Rien n'est activé** : le workflow est en `workflow_dispatch` (bouton manuel,
+secrets non posés) et `.htaccess` est inerte sur Vercel. La décision en
+vigueur reste « on reste sur Vercel ».
+
+### 🔑 Le piège mortel : mod_rewrite retire le slash initial
+
+Dans un `.htaccess` (contexte « par répertoire »), mod_rewrite compare le
+chemin **sans son `/` de tête**. Un motif écrit `^/shop/?$` — la forme
+naturelle quand on recopie depuis `vercel.json` — **ne matche JAMAIS**.
+
+⚠️ **Et l'échec est totalement silencieux** : pas d'erreur Apache, pas
+d'avertissement, juste un 404 à la place de la redirection. Recopiées à la
+main, les 45 règles seraient parties cassées, et on ne l'aurait su qu'en
+voyant le trafic Google s'effondrer.
+
+La destination, elle, **garde** son slash : elle est lue comme un chemin
+absolu. Ne pas « harmoniser » les deux.
+
+### Ce qu'Apache fait mieux que Cloudflare Pages
+
+- **Conditionner par nom d'hôte** : la règle `X-Robots-Tag: noindex` réservée
+  à `test.` est traduite automatiquement, là où côté Cloudflare elle devait
+  être recréée à la main en Transform Rule.
+- **`DirectorySlash Off`** sert `/boutique` directement. Sans lui, Apache
+  répondrait par une redirection vers `/boutique/` sur **chaque page**, alors
+  que les liens du site et les URL canoniques sont sans slash.
+
+### Ce qu'aucun script ne rattrape
+
+🔴 **L'isolation** — c'est le seul point irréversible. Aujourd'hui une panne
+WordPress ne casse que le panier ; la vitrine continue de servir. Les deux
+moitiés sur la même machine, une panne WordPress ferme **toute** la boutique,
+y compris les vingt pages qui n'ont pas besoin de WordPress. C'est le
+bénéfice central du headless, et l'héberger chez IONOS l'annule.
+
+🟠 **Le CDN** — un mutualisé sert depuis une machine, avec 64 Mo de vidéos à
+encaisser à chaque visite.
+
+ℹ️ **Astro recopie bien les fichiers cachés** : vérifié en décembre 2026,
+`dist/.htaccess` est présent après `npm run build`. C'était la condition qui
+décidait de la faisabilité.
 
 ## 🎬 Vidéos : jamais d'`autoplay` dans le markup
 

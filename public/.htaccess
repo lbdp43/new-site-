@@ -1,0 +1,105 @@
+# Généré par scripts/generate-htaccess.mjs — NE PAS ÉDITER À LA MAIN.
+# Source de vérité : vercel.json. Régénéré à chaque build.
+#
+# Inerte sur Vercel et Cloudflare, qui ignorent ce fichier. Il n'existe que
+# pour un hébergement Apache (IONOS, Hostinger, tout mutualisé).
+
+# Pas de listing de répertoire : DirectorySlash est désactivé plus bas, et
+# sans cette ligne un dossier sans index deviendrait navigable.
+Options -Indexes
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # --- 11 redirections 301 exactes -----------------------------
+  # Elles passent AVANT les règles à joker : /shop/la-fleche-ardente doit
+  # gagner sur un éventuel /shop/*. mod_rewrite évalue de haut en bas et [L]
+  # arrête à la première qui matche.
+  RewriteRule "^shop/?$" "/boutique" [R=301,L]
+  RewriteRule "^lumiere-obscure/?$" "/boutique" [R=301,L]
+  RewriteRule "^boutique/menthe-cbd-ortie/?$" "/boutique" [R=301,L]
+  RewriteRule "^boutique/verveine-cbd-aurone/?$" "/boutique" [R=301,L]
+  RewriteRule "^boutique/absinthe-cbd-citron/?$" "/boutique" [R=301,L]
+  RewriteRule "^blog/cbd-et-plantes-lumiere-obscure/?$" "/blog" [R=301,L]
+  RewriteRule "^en/dark-light/?$" "/en/shop" [R=301,L]
+  RewriteRule "^en/shop/menthe-cbd-ortie/?$" "/en/shop" [R=301,L]
+  RewriteRule "^en/shop/verveine-cbd-aurone/?$" "/en/shop" [R=301,L]
+  RewriteRule "^en/shop/absinthe-cbd-citron/?$" "/en/shop" [R=301,L]
+  RewriteRule "^en/journal/cbd-et-plantes-lumiere-obscure/?$" "/en/journal" [R=301,L]
+
+  # --- 34 redirections 301 à joker --------------------------
+  RewriteRule "^shop/lalchimie-vegetale(/.*)?$" "/boutique/alchimie-vegetale" [R=301,L]
+  RewriteRule "^shop/lalchimie-vegetale-cuvee-michel(/.*)?$" "/boutique/alchimie-cuvee-michel" [R=301,L]
+  RewriteRule "^shop/lherbe-des-druides(/.*)?$" "/boutique/herbe-des-druides" [R=301,L]
+  RewriteRule "^shop/lherbe-des-druides-finition-fut-de-chene(/.*)?$" "/boutique/herbe-druides-fut-chene" [R=301,L]
+  RewriteRule "^shop/cerfgent(/.*)?$" "/boutique/cerf-gent" [R=301,L]
+  RewriteRule "^shop/lessence-des-cimes(/.*)?$" "/boutique/essence-des-alpes" [R=301,L]
+  RewriteRule "^shop/lessence-des-alpes(/.*)?$" "/boutique/essence-des-alpes" [R=301,L]
+  RewriteRule "^shop/le-gorgeon-des-machures(/.*)?$" "/boutique/gorgeon-des-machures" [R=301,L]
+  RewriteRule "^shop/le-nectar-dostara(/.*)?$" "/boutique/nectar-ostara" [R=301,L]
+  RewriteRule "^shop/la-fleche-ardente(/.*)?$" "/boutique/fleche-ardente" [R=301,L]
+  RewriteRule "^shop/la-lime-des-pres(/.*)?$" "/boutique/lime-des-pres" [R=301,L]
+  RewriteRule "^shop/le-reconfort-dantan(/.*)?$" "/boutique/reconfort-dantan" [R=301,L]
+  RewriteRule "^shop/la-pralicoquine(/.*)?$" "/boutique/pralicoquine" [R=301,L]
+  RewriteRule "^shop/le-menthor(/.*)?$" "/boutique/menthor" [R=301,L]
+  RewriteRule "^shop/zeleste(/.*)?$" "/boutique/zeleste" [R=301,L]
+  RewriteRule "^shop/verveine-cbd-aurone(/.*)?$" "/boutique" [R=301,L]
+  RewriteRule "^shop/menthe-cbd-ortie(/.*)?$" "/boutique" [R=301,L]
+  RewriteRule "^shop/absinthe-cbd-citron(/.*)?$" "/boutique" [R=301,L]
+  RewriteRule "^shop/coffret-initiation(/.*)?$" "/boutique/coffret-initiation" [R=301,L]
+  RewriteRule "^shop/flasque(/.*)?$" "/boutique/flasque-entonnoir" [R=301,L]
+  RewriteRule "^nos-cocktails(/.*)?$" "/cocktails" [R=301,L]
+  RewriteRule "^nous-contacter(/.*)?$" "/contact" [R=301,L]
+  RewriteRule "^cart(/.*)?$" "/panier" [R=301,L]
+  RewriteRule "^checkout(/.*)?$" "/commande" [R=301,L]
+  RewriteRule "^politique-de-cookies-ue(/.*)?$" "/politique-cookies" [R=301,L]
+  RewriteRule "^conditions-generales-de-vente(/.*)?$" "/cgv" [R=301,L]
+  RewriteRule "^politique-de-retour(/.*)?$" "/cgv" [R=301,L]
+  RewriteRule "^my-account(/.*)?$" "/" [R=301,L]
+  RewriteRule "^produit-categorie(/.*)?$" "/boutique" [R=301,L]
+  RewriteRule "^product-category(/.*)?$" "/boutique" [R=301,L]
+  RewriteRule "^etiquette-produit(/.*)?$" "/boutique" [R=301,L]
+  RewriteRule "^product-tag(/.*)?$" "/boutique" [R=301,L]
+  RewriteRule "^lumiere-obscure(/.*)?$" "/boutique" [R=301,L]
+  RewriteRule "^en/dark-light(/.*)?$" "/en/shop" [R=301,L]
+
+  # --- Pages servies sans slash final ---------------------------------------
+  # Astro génère /boutique/index.html. Par défaut Apache répondrait à
+  # /boutique par une redirection vers /boutique/ (DirectorySlash), soit un
+  # aller-retour de plus sur CHAQUE page — alors que les liens du site et les
+  # URL canoniques sont sans slash. On sert donc le fichier directement.
+  DirectorySlash Off
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule "^(.*)$" "/$1/index.html" [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # --- En-têtes de sécurité, toutes pages -----------------------------------
+  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(self \"https://js.stripe.com\" \"https://hooks.stripe.com\")"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.paypal.com https://*.paypalobjects.com https://*.stripe.com https://*.stripe.network https://challenges.cloudflare.com https://*.googletagmanager.com https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; img-src 'self' data: https: blob:; font-src 'self' data: https://unpkg.com https://cdn.jsdelivr.net; media-src 'self' blob: https://*.labrasseriedesplantes.fr; connect-src 'self' https://*.labrasseriedesplantes.fr https://*.paypal.com https://*.paypalobjects.com https://*.stripe.com https://*.stripe.network https://maps.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://api.github.com https://auth.sveltia.app https://unpkg.com https://cdn.jsdelivr.net https://raw.githubusercontent.com https://*.githubusercontent.com; frame-src 'self' https://*.paypal.com https://*.paypalobjects.com https://*.stripe.com https://*.stripe.network https://challenges.cloudflare.com https://github.com; object-src 'self'; base-uri 'self'; form-action 'self' https://*.paypal.com https://*.stripe.com https://github.com https://auth.sveltia.app; upgrade-insecure-requests"
+
+  # --- En-têtes limités à un préfixe d'URL ----------------------------------
+  # /images/:path*
+  SetEnvIf Request_URI "^/images/" LBDP_PATH_1
+  Header always set Cache-Control "public, max-age=31536000, immutable" env=LBDP_PATH_1
+
+  # /videos/:path*
+  SetEnvIf Request_URI "^/videos/" LBDP_PATH_2
+  Header always set Cache-Control "public, max-age=31536000, immutable" env=LBDP_PATH_2
+
+  # /fonts/:path*
+  SetEnvIf Request_URI "^/fonts/" LBDP_PATH_3
+  Header always set Cache-Control "public, max-age=31536000, immutable" env=LBDP_PATH_3
+
+  # --- En-têtes conditionnés par nom d'hôte ---------------------------------
+  # /(.*) uniquement sur test.labrasseriedesplantes.fr
+  SetEnvIf Host "^test\.labrasseriedesplantes\.fr$" LBDP_HOST_4
+  Header always set X-Robots-Tag "noindex, nofollow" env=LBDP_HOST_4
+</IfModule>

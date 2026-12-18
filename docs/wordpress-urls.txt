@@ -55,6 +55,15 @@
 /shop/le-gorgeon-des-machures/
 /shop/verveine-cbd-aurone/
 
+# Ajouté le 18/12/2026 : produit créé sur le WordPress le 01/12/2026 (wcId
+# 28637), donc APRÈS le relevé des sitemaps. Lu directement via le MCP
+# WooCommerce, pas recopié d'un sitemap.
+# ⚠️ Rappel de méthode : tout nouveau produit WooCommerce publie une nouvelle
+# URL `/shop/<slug>/`, qui tombera en 404 le jour de la bascule si personne
+# n'ajoute la redirection. Même classe de problème que le renommage
+# `lessence-des-cimes`. L'ajouter ici fait contrôler la règle à chaque build.
+/shop/le-reconfort-dantan/
+
 # --- post-sitemap1.xml (1 URL) ---
 # ✅ RELEVÉ LE 21/09/2026 — et c'est une excellente nouvelle : ce sitemap ne
 # contient QUE la page d'accueil. Il n'y a AUCUN article de blog publié sur

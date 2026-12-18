@@ -130,6 +130,11 @@
       "permanent": true
     },
     {
+      "source": "/shop/le-reconfort-dantan/:path*",
+      "destination": "/boutique/reconfort-dantan",
+      "permanent": true
+    },
+    {
       "source": "/shop/la-pralicoquine/:path*",
       "destination": "/boutique/pralicoquine",
       "permanent": true

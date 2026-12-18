@@ -117,7 +117,7 @@ Plus le lot est petit, plus :
 
 ## 3. Choisir selon l'usage : notre classification
 
-Voici comment on recommande nos 13 liqueurs selon le moment :
+Voici comment on recommande nos 14 liqueurs selon le moment :
 
 ### Pour l'apéritif
 
@@ -223,4 +223,4 @@ Pour L'Alchimie Végétale (45 € / 70 cl), le coût de production est supérie
 - [Les plantes de nos liqueurs — voyage botanique](/blog/plantes-liqueur-haute-loire) — notre approche botanique
 - [Deux amis, une brasserie — notre histoire](/blog/trois-amis-une-brasserie) — comment la Brasserie des Plantes est née
 
-**Ou commencez directement** : [parcourez la boutique](/boutique) — 13 liqueurs, 4 gammes.
+**Ou commencez directement** : [parcourez la boutique](/boutique) — 14 liqueurs, 4 gammes.

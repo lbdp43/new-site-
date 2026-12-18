@@ -35,7 +35,7 @@ The biggest share of our raw material comes from **partner market gardeners and 
 - **Botanical origin**: South America, naturalised in Southern France in the 19th century.
 - **Aromatic profile**: lemon, melissa, light mentholated finish.
 - **Harvest**: 3 passes per year, always by hand, in the morning before the sun evaporates the essential oils.
-- **Use at our house**: signature of [L'Herbe des Druides](/en/shop/herbe-des-druides). Present in 14 of our 18 liqueurs as a secondary note.
+- **Use at our house**: signature of [L'Herbe des Druides](/en/shop/herbe-des-druides). Present as a secondary note in most of our liqueurs.
 
 ### 2. Lemon balm (*Melissa officinalis*)
 
@@ -173,4 +173,4 @@ That's why we don't aim for tonnage. We make **less but better** — and you can
 - [Forgotten plants — 7 species coming back to our glasses](/en/journal/plantes-oubliees-du-velay)
 - [Discover the 12 plants in our range](/en/our-plants) — detailed profiles
 
-Or browse [the full shop](/en/shop) — 13 liqueurs.
+Or browse [the full shop](/en/shop) — 14 liqueurs.

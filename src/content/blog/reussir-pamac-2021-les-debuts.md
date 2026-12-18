@@ -36,7 +36,7 @@ La journaliste de *Réussir* avait passé la matinée avec Étienne dans le gara
 Quatre ans plus tard, nous relisons cet article avec l'affection qu'on porte aux vieux cahiers d'école. Les erreurs mineures nous font sourire — un nom mal orthographié, un volume de production surestimé — mais l'esprit est juste.
 
 **Ce qui a changé :**
-- De 3 références → **15 références** aujourd'hui
+- De 3 références → **16 références** aujourd'hui
 - De 11 cavistes → **plus de 100 points de vente** en France
 - Toujours une équipe resserrée : **Étienne et Guillaume**
 - De "jeunes entrepreneurs à suivre" → **Meilleur Digestif du Monde 2025**
