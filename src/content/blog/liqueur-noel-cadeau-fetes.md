@@ -90,6 +90,6 @@ Notre [Coffret Initiation](/boutique/coffret-initiation) regroupe **3 cuvées 20
 
 **À lire aussi :** [Comment servir une liqueur — 7 règles d'or](/blog/comment-servir-liqueur-7-regles) · [Comment choisir une liqueur artisanale — guide complet](/blog/choisir-liqueur-artisanale-guide) · [Apéritif artisanal — le guide](/aperitif-artisanal) · [Le digestif naturel — guide](/digestif-naturel).
 
-**Voir aussi notre [boutique complète (15 références)](/boutique).**
+**Voir aussi notre [boutique complète (16 références)](/boutique).**
 
 **L'abus d'alcool est dangereux pour la santé. À consommer avec modération. Vente d'alcool interdite aux mineurs.**

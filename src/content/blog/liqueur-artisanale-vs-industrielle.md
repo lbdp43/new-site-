@@ -92,7 +92,7 @@ Pour donner des ordres de grandeur publics :
 
 - [**Chartreuse**](https://www.chartreuse.fr/) (grande maison artisanale française) : ~1,5 million/an toutes cuvées confondues.
 - [**Bénédictine**](https://www.benedictine.com/) : quelques centaines de milliers/an.
-- **Nous**, La Brasserie des Plantes : **entre 30 000 et 40 000 bouteilles/an** réparties sur 15 références. Certaines éditions limitées comme [L'Alchimie Cuvée Michel](/boutique/alchimie-cuvee-michel) ne dépassent pas **500 bouteilles/an**.
+- **Nous**, La Brasserie des Plantes : **entre 30 000 et 40 000 bouteilles/an** réparties sur 16 références. Certaines éditions limitées comme [L'Alchimie Cuvée Michel](/boutique/alchimie-cuvee-michel) ne dépassent pas **500 bouteilles/an**.
 
 Pourquoi c'est important pour vous ? Parce que :
 

@@ -116,7 +116,7 @@ The smaller the batch, the more:
 
 ## 3. Picking by use: our classification
 
-Here's how we recommend our 13 liqueurs by moment:
+Here's how we recommend our 14 liqueurs by moment:
 
 ### For aperitif
 
@@ -218,4 +218,4 @@ For L'Alchimie Végétale (€45 / 70 cl), the production cost alone exceeds €
 - [The plants in our liqueurs — a botanical journey](/en/journal/plantes-liqueur-haute-loire)
 - [Two friends, one liqueur house — our story](/en/journal/trois-amis-une-brasserie)
 
-**Or start right here**: [browse the shop](/en/shop) — 13 liqueurs, 4 ranges.
+**Or start right here**: [browse the shop](/en/shop) — 14 liqueurs, 4 ranges.

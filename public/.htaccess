@@ -29,7 +29,7 @@ ErrorDocument 404 /404.html
   RewriteRule "^en/shop/absinthe-cbd-citron/?$" "/en/shop" [R=301,L]
   RewriteRule "^en/journal/cbd-et-plantes-lumiere-obscure/?$" "/en/journal" [R=301,L]
 
-  # --- 33 redirections 301 à joker --------------------------
+  # --- 34 redirections 301 à joker --------------------------
   RewriteRule "^shop/lalchimie-vegetale(/.*)?$" "/boutique/alchimie-vegetale" [R=301,L]
   RewriteRule "^shop/lalchimie-vegetale-cuvee-michel(/.*)?$" "/boutique/alchimie-cuvee-michel" [R=301,L]
   RewriteRule "^shop/lherbe-des-druides(/.*)?$" "/boutique/herbe-des-druides" [R=301,L]
@@ -41,6 +41,7 @@ ErrorDocument 404 /404.html
   RewriteRule "^shop/le-nectar-dostara(/.*)?$" "/boutique/nectar-ostara" [R=301,L]
   RewriteRule "^shop/la-fleche-ardente(/.*)?$" "/boutique/fleche-ardente" [R=301,L]
   RewriteRule "^shop/la-lime-des-pres(/.*)?$" "/boutique/lime-des-pres" [R=301,L]
+  RewriteRule "^shop/le-reconfort-dantan(/.*)?$" "/boutique/reconfort-dantan" [R=301,L]
   RewriteRule "^shop/la-pralicoquine(/.*)?$" "/boutique/pralicoquine" [R=301,L]
   RewriteRule "^shop/le-menthor(/.*)?$" "/boutique/menthor" [R=301,L]
   RewriteRule "^shop/zeleste(/.*)?$" "/boutique/zeleste" [R=301,L]
