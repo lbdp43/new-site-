@@ -1282,6 +1282,8 @@ remplacer le contenu de la colonne gauche.
 | `scripts/generate-cloudflare-config.mjs` | Traduit `vercel.json` → `_redirects` / `_headers` |
 | `scripts/generate-htaccess.mjs` | Traduit `vercel.json` → `.htaccess` (Apache : IONOS, Hostinger…). ⚠️ Retire le slash initial des motifs — cf. la section « Hébergement Apache ». |
 | `scripts/verify-vercel-redirects.mjs` | **Garde-fou de la plateforme réellement utilisée.** Reproduit la sémantique Vercel à la lettre (une source ne matche QUE son chemin exact) et **fait échouer le build** si une source n'a pas sa jumelle à slash final. Il comble le trou qui a laissé 44 redirections en 404 pendant des mois. ⚠️ Ne pas « régler » ça avec `trailingSlash` — lire son en-tête. |
+| `src/components/Breadcrumb.astro` | **Markup unique du fil d'Ariane** : `<nav aria-label>` + `<ol>` + `aria-current`. Ne jamais en réécrire un à la main. |
+| `scripts/verify-breadcrumbs.mjs` | Vérifie sur le **HTML rendu** que toute page déclarant un `BreadcrumbList` l'expose au visiteur. Tourne au **postbuild**. |
 | `scripts/verify-htaccess.mjs` | Pendant Apache de `verify-cloudflare-config.mjs` : mêmes trois contrôles, même jeu de test, sémantique mod_rewrite. **Fait échouer le build.** |
 | `.github/workflows/deploy-ionos.yml` | Build + envoi SFTP vers un mutualisé. **Manuel** (`workflow_dispatch`), non configuré. Voir `docs/hebergement-ionos.md`. |
 | `scripts/verify-cloudflare-config.mjs` | **Filet de sécurité du plan 301**, indépendant de l'hébergeur. Trois contrôles, qui **font échouer le build** : (1) les redirections de `vercel.json` sont fidèlement traduites, testées sur 156 URL avec ET sans slash final ; (2) 23 pages vivantes ne sont capturées par aucune règle ; (3) **aucune URL réellement publiée par le WordPress ne tombe en 404** — lues dans `docs/wordpress-urls.txt`. |
@@ -2007,6 +2009,56 @@ encaisser à chaque visite.
 ℹ️ **Astro recopie bien les fichiers cachés** : vérifié en décembre 2026,
 `dist/.htaccess` est présent après `npm run build`. C'était la condition qui
 décidait de la faisabilité.
+
+## 🧭 Fil d'Ariane — un seul composant, et un garde-fou
+
+**`src/components/Breadcrumb.astro` porte le markup. Ne pas en réécrire un.**
+
+### Ce que le relevé du 18/12/2026 a montré
+
+| | |
+|---|---|
+| Pages déclarant un `BreadcrumbList` à Google | **101** |
+| L'exposant dans un `<nav aria-label>` | **22** |
+| Fil visible, mais dans un `<div>` — invisible pour un lecteur d'écran | **75** |
+| Aucun fil | **4** (`/ateliers`, `/blog`, `/en/journal`, `/professionnels`) |
+
+Le fil était recopié à la main dans **six gabarits**. Aujourd'hui : **101 / 101**.
+
+### ⚠️ Le défaut a été sous-estimé TROIS fois — parce que mesuré sur le source
+
+- un `grep` des fichiers contenant « Fil d'Ariane » **rate toutes les pages qui
+  le reçoivent de `PageHeader`** (16 pages comptées à tort comme dépourvues) ;
+- il **en compte d'autres à tort** : les fiches produit avaient un fil, dans un
+  `<div>` sans rôle ;
+- et un motif cherchant `&#39;` ne trouve rien : **Astro sort l'apostrophe
+  littérale** dans le HTML.
+
+Le chiffre « 25 pages » annoncé en septembre, et repris dans le tableau de
+bord, était donc faux sur le nombre **et** sur la nature du problème.
+
+🔑 **Seul le rendu dit la vérité.** `scripts/verify-breadcrumbs.mjs` lit
+`dist/`, pas `src/`, et tourne au **postbuild** (il lui faut le HTML). Il
+distingue « visible sans rôle » de « absent ». Contrôle négatif effectué.
+
+### Ce que le markup apporte
+
+`<nav aria-label>` (annoncé comme navigation, et sautable), `<ol>`/`<li>`
+(l'ordre est de l'information), `aria-current="page"` sur le dernier, et les
+séparateurs `/` en `aria-hidden` — sinon un lecteur d'écran épelle « slash »
+entre chaque niveau.
+
+⚠️ **Le dernier maillon n'est pas un lien** (un lien vers la page courante n'a
+pas de sens) mais garde son `href` : le schema exige une URL à chaque position.
+
+### Une divergence corrigée au passage
+
+Sur les articles, le schema déclarait **le titre** en dernier maillon pendant
+que le fil affiché montrait **la catégorie**. Les deux disent désormais la même
+chose. C'est ce que deux copies tenues à la main finissent toujours par faire.
+
+ℹ️ Sur `/ateliers` et `/professionnels`, le fil est placé **après** le hero :
+ces pages ouvrent sur une vidéo plein écran qu'un bandeau au-dessus casserait.
 
 ## 🎬 Vidéos : jamais d'`autoplay` dans le markup
 

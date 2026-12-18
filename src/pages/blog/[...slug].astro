@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import Breadcrumb from '../../components/Breadcrumb.astro';
 import Layout from '../../layouts/Layout.astro';
 import { site } from '../../data/site';
 
@@ -122,13 +123,11 @@ const recipeSchemas = (post.data.schemaRecipes ?? []).map((r) => ({
     <!-- En-tête -->
     <header class="relative bg-gradient-to-b from-cream-50 to-cream-100 pt-16 pb-12">
       <div class="max-w-3xl mx-auto px-6">
-        <nav class="text-xs text-ink-500 mb-6">
-          <a href="/" class="hover:text-forest-700">Accueil</a>
-          <span class="mx-2">/</span>
-          <a href="/blog" class="hover:text-forest-700">Actualité</a>
-          <span class="mx-2">/</span>
-          <span class="text-forest-700">{post.data.category}</span>
-        </nav>
+        <Breadcrumb class="text-xs text-ink-500 mb-6" items={[
+          { label: 'Accueil', href: '/' },
+          { label: 'Actualité', href: '/blog' },
+          { label: post.data.title, href: `/blog/${post.id}` },
+        ]} />
         <div class="flex items-center gap-3 text-xs text-ink-500 mb-4">
           <span class="uppercase tracking-[0.25em] text-forest-600 font-medium">{post.data.category}</span>
           <span>·</span>

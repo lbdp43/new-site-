@@ -102,13 +102,18 @@ enclenché — mais ça mérite un coup d'œil.
 
 ---
 
+✅ **Fait le 18/12/2026 — fil d'Ariane.** Annoncé ici comme « 25 pages » : le
+vrai chiffre était **79**, et le défaut n'était pas celui que je décrivais. 75
+pages affichaient bien un fil, mais dans un `<div>` qu'un lecteur d'écran ne
+peut pas identifier ; 4 n'en avaient aucun. Désormais **101 / 101**, avec un
+garde-fou qui lit le HTML rendu. Détail dans `CLAUDE.md`.
+
 ## 🟠 Ce qu'on peut faire — rien ne bloque, tout améliore
 
 ### Je peux le faire seul
 
 | Quoi | Gain |
 |---|---|
-| **Fil d'Ariane visible** sur 25 pages | 32 pages déclarent un fil d'Ariane à Google, **7 seulement l'affichent**. Les fiches produit EN n'en ont pas. |
 | **Rendre automatique l'ajout de produit** | Une tâche programmée qui renvoie la fiche vers GitHub. Aujourd'hui il faut me le demander. |
 | **Renforcer les liens vers les pages SEO** | `/aperitif-artisanal` n'a que **2 liens entrants**. Google la traite donc comme secondaire. |
 | **Vraie image de partage** 1200×630 | Aujourd'hui c'est le logo qui sert de repli sur les réseaux. |
