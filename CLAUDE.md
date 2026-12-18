@@ -1235,6 +1235,7 @@ remplacer le contenu de la colonne gauche.
 | `public/_redirects` + `public/_headers` + `public/.htaccess` | **Générés** depuis `vercel.json` au prebuild, et committés pour être relisibles en diff. Chaque plateforme ignore les fichiers qui ne la concernent pas, donc les **trois cibles** (Vercel, Cloudflare Pages, Apache) restent atteignables sans branche ni build séparé. Ne jamais éditer à la main. |
 | `scripts/generate-cloudflare-config.mjs` | Traduit `vercel.json` → `_redirects` / `_headers` |
 | `scripts/generate-htaccess.mjs` | Traduit `vercel.json` → `.htaccess` (Apache : IONOS, Hostinger…). ⚠️ Retire le slash initial des motifs — cf. la section « Hébergement Apache ». |
+| `scripts/verify-vercel-redirects.mjs` | **Garde-fou de la plateforme réellement utilisée.** Reproduit la sémantique Vercel à la lettre (une source ne matche QUE son chemin exact) et **fait échouer le build** si une source n'a pas sa jumelle à slash final. Il comble le trou qui a laissé 44 redirections en 404 pendant des mois. ⚠️ Ne pas « régler » ça avec `trailingSlash` — lire son en-tête. |
 | `scripts/verify-htaccess.mjs` | Pendant Apache de `verify-cloudflare-config.mjs` : mêmes trois contrôles, même jeu de test, sémantique mod_rewrite. **Fait échouer le build.** |
 | `.github/workflows/deploy-ionos.yml` | Build + envoi SFTP vers un mutualisé. **Manuel** (`workflow_dispatch`), non configuré. Voir `docs/hebergement-ionos.md`. |
 | `scripts/verify-cloudflare-config.mjs` | **Filet de sécurité du plan 301**, indépendant de l'hébergeur. Trois contrôles, qui **font échouer le build** : (1) les redirections de `vercel.json` sont fidèlement traduites, testées sur 156 URL avec ET sans slash final ; (2) 23 pages vivantes ne sont capturées par aucune règle ; (3) **aucune URL réellement publiée par le WordPress ne tombe en 404** — lues dans `docs/wordpress-urls.txt`. |
@@ -1574,6 +1575,72 @@ grep -rn -iE "\b(1[0-9]|2[0-9])\s*(liqueurs?|références?)" src/ public/*.txt |
   Druides` (28 %) et sa finition fût de chêne (27,1 %). Un matching par nom
   court produit de faux écarts. Et « à 4°C » ou « +40 % de ventes » ne sont pas
   des degrés d'alcool.
+
+## 🚨 Vercel compare la source À LA LETTRE — le slash final décide
+
+**Bug trouvé en production le 18/12/2026, et il aurait détruit le
+référencement le jour de la bascule.**
+
+```
+/shop/la-fleche-ardente    → 308 → /boutique/fleche-ardente   ✅
+/shop/la-fleche-ardente/   → 404                               ❌
+```
+
+Une source écrite `/shop/x` ne matche **pas** `/shop/x/`. Et c'est la forme
+**à slash final** que WordPress publie : les 32 URL de
+`docs/wordpress-urls.txt` se terminent toutes par `/`. Ce sont donc celles que
+Google a indexées. **44 des 45 redirections étaient inopérantes.**
+
+🔑 **L'indice qui traînait depuis le début** : `/shop` était la seule source
+écrite **deux fois** dans `vercel.json`, avec et sans slash. Ça passait pour
+une maladresse — c'était le seul endroit où le problème avait été contourné,
+et c'était aussi la seule règle qui survivait au slash final. Ne pas
+« nettoyer » ce genre de doublon sans comprendre pourquoi il est là.
+
+### Pourquoi les garde-fous ne l'ont pas vu
+
+`verify-cloudflare-config.mjs` vérifie la traduction **Cloudflare**,
+`verify-htaccess.mjs` la traduction **Apache**. Les deux étaient verts, et ils
+avaient raison de l'être : leurs générateurs émettent bien les deux formes.
+
+**Personne ne testait la plateforme sur laquelle le site tourne.** Le trou
+était là, pas dans les scripts existants.
+
+➡️ **`scripts/verify-vercel-redirects.mjs`** comble ça : il reproduit la
+sémantique Vercel à la lettre et **fait échouer le build** si une source n'a
+pas sa jumelle à slash final. Contrôle négatif effectué.
+
+### Le correctif : des jumelles, pas `trailingSlash`
+
+`vercel.json` contient désormais **88 redirections** : chaque source a sa
+jumelle à slash final. Pour `/shop/x/:path*`, la jumelle est `/shop/x/`.
+
+⚠️ **Ne PAS « simplifier » avec `trailingSlash`.** Les deux valeurs ont été
+examinées et écartées :
+
+- **`false`** → Astro est en `build.format: 'directory'`, donc le
+  `<link rel="canonical">` qu'il émet porte le slash
+  (`/boutique/fleche-ardente/`). Vercel redirigerait **loin de l'URL que le
+  canonical déclare** : on remplacerait un bug par un défaut SEO plus
+  sournois. Essayé, puis abandonné.
+- **`true`** → casserait la forme SANS slash, qui marche aujourd'hui. L'ordre
+  d'évaluation entre normalisation et redirections n'est pas documenté : pas
+  une base sur laquelle parier.
+
+La duplication ne dépend d'aucun comportement implicite. C'est pour ça qu'elle
+est préférée, malgré les 88 lignes.
+
+### 🔑 La leçon de méthode
+
+**Un contrôle au build ne vaut que pour ce qu'il mesure.** Trois chaînes de
+vérification étaient vertes pendant que la production était cassée, parce
+qu'aucune n'interrogeait la production.
+
+Depuis le 18/12/2026, le domaine répond depuis l'environnement de dev :
+**vérifier une redirection sur le vrai site** après chaque changement, avec
+`curl -o /dev/null -w "%{http_code} → %{redirect_url}"`. ⚠️ Pas sur une
+**preview** : elles sont protégées par le SSO Vercel et renvoient un 302 vers
+`vercel.com/sso-api` sur toute requête non authentifiée.
 
 ## 🔗 Redirections 301 : confrontées aux VRAIES URL du WordPress
 

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/generate-products.mjs && node scripts/sync-wc-stock.mjs && node scripts/generate-llms-full.mjs && node scripts/generate-cloudflare-config.mjs && node scripts/verify-cloudflare-config.mjs && node scripts/generate-htaccess.mjs && node scripts/verify-htaccess.mjs",
+    "prebuild": "node scripts/generate-products.mjs && node scripts/sync-wc-stock.mjs && node scripts/generate-llms-full.mjs && node scripts/generate-cloudflare-config.mjs && node scripts/verify-cloudflare-config.mjs && node scripts/verify-vercel-redirects.mjs && node scripts/generate-htaccess.mjs && node scripts/verify-htaccess.mjs",
     "build": "astro build",
     "postbuild": "node scripts/indexnow-submit.mjs",
     "preview": "astro preview",
@@ -20,7 +20,8 @@
     "generate:cloudflare": "node scripts/generate-cloudflare-config.mjs",
     "verify:cloudflare": "node scripts/verify-cloudflare-config.mjs",
     "generate:htaccess": "node scripts/generate-htaccess.mjs",
-    "verify:htaccess": "node scripts/verify-htaccess.mjs"
+    "verify:htaccess": "node scripts/verify-htaccess.mjs",
+    "verify:vercel": "node scripts/verify-vercel-redirects.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^5.0.3",

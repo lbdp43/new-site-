@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",
@@ -81,7 +80,17 @@
       "permanent": true
     },
     {
+      "source": "/shop/lalchimie-vegetale/",
+      "destination": "/boutique/alchimie-vegetale",
+      "permanent": true
+    },
+    {
       "source": "/shop/lalchimie-vegetale-cuvee-michel/:path*",
+      "destination": "/boutique/alchimie-cuvee-michel",
+      "permanent": true
+    },
+    {
+      "source": "/shop/lalchimie-vegetale-cuvee-michel/",
       "destination": "/boutique/alchimie-cuvee-michel",
       "permanent": true
     },
@@ -91,7 +100,17 @@
       "permanent": true
     },
     {
+      "source": "/shop/lherbe-des-druides/",
+      "destination": "/boutique/herbe-des-druides",
+      "permanent": true
+    },
+    {
       "source": "/shop/lherbe-des-druides-finition-fut-de-chene/:path*",
+      "destination": "/boutique/herbe-druides-fut-chene",
+      "permanent": true
+    },
+    {
+      "source": "/shop/lherbe-des-druides-finition-fut-de-chene/",
       "destination": "/boutique/herbe-druides-fut-chene",
       "permanent": true
     },
@@ -101,7 +120,17 @@
       "permanent": true
     },
     {
+      "source": "/shop/cerfgent/",
+      "destination": "/boutique/cerf-gent",
+      "permanent": true
+    },
+    {
       "source": "/shop/lessence-des-cimes/:path*",
+      "destination": "/boutique/essence-des-alpes",
+      "permanent": true
+    },
+    {
+      "source": "/shop/lessence-des-cimes/",
       "destination": "/boutique/essence-des-alpes",
       "permanent": true
     },
@@ -111,7 +140,17 @@
       "permanent": true
     },
     {
+      "source": "/shop/lessence-des-alpes/",
+      "destination": "/boutique/essence-des-alpes",
+      "permanent": true
+    },
+    {
       "source": "/shop/le-gorgeon-des-machures/:path*",
+      "destination": "/boutique/gorgeon-des-machures",
+      "permanent": true
+    },
+    {
+      "source": "/shop/le-gorgeon-des-machures/",
       "destination": "/boutique/gorgeon-des-machures",
       "permanent": true
     },
@@ -121,7 +160,17 @@
       "permanent": true
     },
     {
+      "source": "/shop/le-nectar-dostara/",
+      "destination": "/boutique/nectar-ostara",
+      "permanent": true
+    },
+    {
       "source": "/shop/la-fleche-ardente/:path*",
+      "destination": "/boutique/fleche-ardente",
+      "permanent": true
+    },
+    {
+      "source": "/shop/la-fleche-ardente/",
       "destination": "/boutique/fleche-ardente",
       "permanent": true
     },
@@ -131,7 +180,17 @@
       "permanent": true
     },
     {
+      "source": "/shop/la-lime-des-pres/",
+      "destination": "/boutique/lime-des-pres",
+      "permanent": true
+    },
+    {
       "source": "/shop/le-reconfort-dantan/:path*",
+      "destination": "/boutique/reconfort-dantan",
+      "permanent": true
+    },
+    {
+      "source": "/shop/le-reconfort-dantan/",
       "destination": "/boutique/reconfort-dantan",
       "permanent": true
     },
@@ -141,7 +200,17 @@
       "permanent": true
     },
     {
+      "source": "/shop/la-pralicoquine/",
+      "destination": "/boutique/pralicoquine",
+      "permanent": true
+    },
+    {
       "source": "/shop/le-menthor/:path*",
+      "destination": "/boutique/menthor",
+      "permanent": true
+    },
+    {
+      "source": "/shop/le-menthor/",
       "destination": "/boutique/menthor",
       "permanent": true
     },
@@ -151,7 +220,17 @@
       "permanent": true
     },
     {
+      "source": "/shop/zeleste/",
+      "destination": "/boutique/zeleste",
+      "permanent": true
+    },
+    {
       "source": "/shop/verveine-cbd-aurone/:path*",
+      "destination": "/boutique",
+      "permanent": true
+    },
+    {
+      "source": "/shop/verveine-cbd-aurone/",
       "destination": "/boutique",
       "permanent": true
     },
@@ -161,7 +240,17 @@
       "permanent": true
     },
     {
+      "source": "/shop/menthe-cbd-ortie/",
+      "destination": "/boutique",
+      "permanent": true
+    },
+    {
       "source": "/shop/absinthe-cbd-citron/:path*",
+      "destination": "/boutique",
+      "permanent": true
+    },
+    {
+      "source": "/shop/absinthe-cbd-citron/",
       "destination": "/boutique",
       "permanent": true
     },
@@ -171,7 +260,17 @@
       "permanent": true
     },
     {
+      "source": "/shop/coffret-initiation/",
+      "destination": "/boutique/coffret-initiation",
+      "permanent": true
+    },
+    {
       "source": "/shop/flasque/:path*",
+      "destination": "/boutique/flasque-entonnoir",
+      "permanent": true
+    },
+    {
+      "source": "/shop/flasque/",
       "destination": "/boutique/flasque-entonnoir",
       "permanent": true
     },
@@ -191,7 +290,17 @@
       "permanent": true
     },
     {
+      "source": "/nos-cocktails/",
+      "destination": "/cocktails",
+      "permanent": true
+    },
+    {
       "source": "/nous-contacter/:path*",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/nous-contacter/",
       "destination": "/contact",
       "permanent": true
     },
@@ -201,7 +310,17 @@
       "permanent": true
     },
     {
+      "source": "/cart/",
+      "destination": "/panier",
+      "permanent": true
+    },
+    {
       "source": "/checkout/:path*",
+      "destination": "/commande",
+      "permanent": true
+    },
+    {
+      "source": "/checkout/",
       "destination": "/commande",
       "permanent": true
     },
@@ -211,7 +330,17 @@
       "permanent": true
     },
     {
+      "source": "/politique-de-cookies-ue/",
+      "destination": "/politique-cookies",
+      "permanent": true
+    },
+    {
       "source": "/conditions-generales-de-vente/:path*",
+      "destination": "/cgv",
+      "permanent": true
+    },
+    {
+      "source": "/conditions-generales-de-vente/",
       "destination": "/cgv",
       "permanent": true
     },
@@ -221,7 +350,17 @@
       "permanent": true
     },
     {
+      "source": "/politique-de-retour/",
+      "destination": "/cgv",
+      "permanent": true
+    },
+    {
       "source": "/my-account/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/my-account/",
       "destination": "/",
       "permanent": true
     },
@@ -231,7 +370,17 @@
       "permanent": true
     },
     {
+      "source": "/produit-categorie/",
+      "destination": "/boutique",
+      "permanent": true
+    },
+    {
       "source": "/product-category/:path*",
+      "destination": "/boutique",
+      "permanent": true
+    },
+    {
+      "source": "/product-category/",
       "destination": "/boutique",
       "permanent": true
     },
@@ -241,12 +390,27 @@
       "permanent": true
     },
     {
+      "source": "/etiquette-produit/",
+      "destination": "/boutique",
+      "permanent": true
+    },
+    {
       "source": "/product-tag/:path*",
       "destination": "/boutique",
       "permanent": true
     },
     {
+      "source": "/product-tag/",
+      "destination": "/boutique",
+      "permanent": true
+    },
+    {
       "source": "/lumiere-obscure",
+      "destination": "/boutique",
+      "permanent": true
+    },
+    {
+      "source": "/lumiere-obscure/",
       "destination": "/boutique",
       "permanent": true
     },
@@ -261,7 +425,17 @@
       "permanent": true
     },
     {
+      "source": "/boutique/menthe-cbd-ortie/",
+      "destination": "/boutique",
+      "permanent": true
+    },
+    {
       "source": "/boutique/verveine-cbd-aurone",
+      "destination": "/boutique",
+      "permanent": true
+    },
+    {
+      "source": "/boutique/verveine-cbd-aurone/",
       "destination": "/boutique",
       "permanent": true
     },
@@ -271,12 +445,27 @@
       "permanent": true
     },
     {
+      "source": "/boutique/absinthe-cbd-citron/",
+      "destination": "/boutique",
+      "permanent": true
+    },
+    {
       "source": "/blog/cbd-et-plantes-lumiere-obscure",
       "destination": "/blog",
       "permanent": true
     },
     {
+      "source": "/blog/cbd-et-plantes-lumiere-obscure/",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
       "source": "/en/dark-light",
+      "destination": "/en/shop",
+      "permanent": true
+    },
+    {
+      "source": "/en/dark-light/",
       "destination": "/en/shop",
       "permanent": true
     },
@@ -291,7 +480,17 @@
       "permanent": true
     },
     {
+      "source": "/en/shop/menthe-cbd-ortie/",
+      "destination": "/en/shop",
+      "permanent": true
+    },
+    {
       "source": "/en/shop/verveine-cbd-aurone",
+      "destination": "/en/shop",
+      "permanent": true
+    },
+    {
+      "source": "/en/shop/verveine-cbd-aurone/",
       "destination": "/en/shop",
       "permanent": true
     },
@@ -301,7 +500,17 @@
       "permanent": true
     },
     {
+      "source": "/en/shop/absinthe-cbd-citron/",
+      "destination": "/en/shop",
+      "permanent": true
+    },
+    {
       "source": "/en/journal/cbd-et-plantes-lumiere-obscure",
+      "destination": "/en/journal",
+      "permanent": true
+    },
+    {
+      "source": "/en/journal/cbd-et-plantes-lumiere-obscure/",
       "destination": "/en/journal",
       "permanent": true
     }
