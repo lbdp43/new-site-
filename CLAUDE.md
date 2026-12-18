@@ -1638,9 +1638,23 @@ qu'aucune n'interrogeait la production.
 
 Depuis le 18/12/2026, le domaine répond depuis l'environnement de dev :
 **vérifier une redirection sur le vrai site** après chaque changement, avec
-`curl -o /dev/null -w "%{http_code} → %{redirect_url}"`. ⚠️ Pas sur une
-**preview** : elles sont protégées par le SSO Vercel et renvoient un 302 vers
-`vercel.com/sso-api` sur toute requête non authentifiée.
+`curl -o /dev/null -w "%{http_code} → %{redirect_url}"`.
+
+**Et on peut vérifier une PREVIEW aussi**, donc avant de fusionner :
+
+| Outil | Ce qu'il donne sur une preview |
+|---|---|
+| `curl` | ❌ rien — 302 vers `vercel.com/sso-api`, la preview est protégée par le SSO Vercel |
+| MCP Vercel `web_fetch_vercel_url` | ✅ **franchit le SSO** et suit les redirections de même origine |
+
+⚠️ Il **masque le code HTTP** de la redirection (il renvoie 200 et le contenu
+final). Le test consiste donc à regarder **où l'on atterrit** : demander
+`/shop/le-reconfort-dantan/` et vérifier qu'on reçoit la fiche produit, pas
+une page 404. C'est suffisant pour prouver qu'une règle matche.
+
+C'est comme ça que les 88 règles ont été validées **avant** la fusion de la
+PR #45 — et c'est la bonne habitude à prendre : ne plus jamais conclure sur
+la seule foi d'un contrôle au build.
 
 ## 🔗 Redirections 301 : confrontées aux VRAIES URL du WordPress
 
