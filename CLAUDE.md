@@ -1195,11 +1195,15 @@ remplacer le contenu de la colonne gauche.
 | `docs/cms-admin.md` | Guide utilisateur du CMS (auth GitHub, rédaction, SEO) |
 | `astro.config.mjs` | Config Astro + filtre sitemap (exclut /panier, /commande, /admin) + priorités différenciées + locales sitemap **alignées sur les codes courts** (`fr`, `en`, `es`, `it` — pas `fr-FR`) pour cohérence avec `getHreflangLinks` HTML |
 | `vercel.json` | **Source de vérité** des en-têtes et des 44 redirections 301. Headers sécurité (HSTS, X-Frame, **CSP enforced** depuis 2026-04-27) + noindex sur `test.*`. Le CSP global est assez permissif pour Sveltia (unpkg, cdn.jsdelivr, auth.sveltia.app, api.github.com) — il n'y a **pas** de règle `/admin/*` séparée, contrairement à ce que disait ce tableau avant le 21/09/2026. |
-| `public/_redirects` + `public/_headers` | **Générés** depuis `vercel.json` au prebuild. Inertes sur Vercel (qui les ignore) — ils n'existent que pour le plan de repli Cloudflare. Ne jamais éditer à la main. |
+| `public/_redirects` + `public/_headers` + `public/.htaccess` | **Générés** depuis `vercel.json` au prebuild, et committés pour être relisibles en diff. Chaque plateforme ignore les fichiers qui ne la concernent pas, donc les **trois cibles** (Vercel, Cloudflare Pages, Apache) restent atteignables sans branche ni build séparé. Ne jamais éditer à la main. |
 | `scripts/generate-cloudflare-config.mjs` | Traduit `vercel.json` → `_redirects` / `_headers` |
+| `scripts/generate-htaccess.mjs` | Traduit `vercel.json` → `.htaccess` (Apache : IONOS, Hostinger…). ⚠️ Retire le slash initial des motifs — cf. la section « Hébergement Apache ». |
+| `scripts/verify-htaccess.mjs` | Pendant Apache de `verify-cloudflare-config.mjs` : mêmes trois contrôles, même jeu de test, sémantique mod_rewrite. **Fait échouer le build.** |
+| `.github/workflows/deploy-ionos.yml` | Build + envoi SFTP vers un mutualisé. **Manuel** (`workflow_dispatch`), non configuré. Voir `docs/hebergement-ionos.md`. |
 | `scripts/verify-cloudflare-config.mjs` | **Filet de sécurité du plan 301**, indépendant de l'hébergeur. Trois contrôles, qui **font échouer le build** : (1) les redirections de `vercel.json` sont fidèlement traduites, testées sur 156 URL avec ET sans slash final ; (2) 23 pages vivantes ne sont capturées par aucune règle ; (3) **aucune URL réellement publiée par le WordPress ne tombe en 404** — lues dans `docs/wordpress-urls.txt`. |
 | `docs/wordpress-urls.txt` | **Jeu de test, pas de la doc.** Les URL réelles du WordPress live, relevées depuis son sitemap SEOPress. Le domaine étant injoignable depuis l'environnement de dev (proxy) et le MCP WordPress verrouillé, elles sont **copiées à la main par Guillaume**. ⚠️ Incomplet : il manque encore les articles, catégories et étiquettes du blog WP. |
 | `docs/cloudflare-pages.md` | Plan de repli Cloudflare Pages en 5 étapes (migration envisagée puis écartée le 21/09/2026) |
+| `docs/hebergement-ionos.md` | Option « vitrine sur un mutualisé Apache » — outillée en décembre 2026, **préparée mais pas activée**. Étapes côté IONOS, et ce qu'on y perd. |
 | `wordpress-plugin/astro-cors/astro-cors.php` | Plugin WP pour autoriser CORS depuis Astro |
 | `blog-audit-report.md` | Audit qualité 28 articles blog FR (2026-04-27) — scoring 100 pts, action queue priorisée |
 | `seo-technical-report.md` | Audit technique site (2026-04-27) — score 81/100, 5 issues pré-bascule www. |
@@ -1773,6 +1777,56 @@ Historique :
   press.ts + 4 pages statiques + FAQ). Le grep de vérification ne renvoie
   plus que des matches légitimes (slugs URL, qualifs maison, citations
   externes).
+
+## 🖥️ Hébergement Apache (IONOS, Hostinger) — outillé, pas activé
+
+Guillaume a demandé trois fois, en septembre puis en décembre 2026, si la
+vitrine pouvait être hébergée sur son mutualisé IONOS plutôt que sur Vercel.
+L'option est donc **outillée** plutôt que seulement discutée :
+`generate-htaccess.mjs`, `verify-htaccess.mjs` et un workflow GitHub de
+déploiement SFTP. Mode opératoire : **`docs/hebergement-ionos.md`**.
+
+**Rien n'est activé** : le workflow est en `workflow_dispatch` (bouton manuel,
+secrets non posés) et `.htaccess` est inerte sur Vercel. La décision en
+vigueur reste « on reste sur Vercel ».
+
+### 🔑 Le piège mortel : mod_rewrite retire le slash initial
+
+Dans un `.htaccess` (contexte « par répertoire »), mod_rewrite compare le
+chemin **sans son `/` de tête**. Un motif écrit `^/shop/?$` — la forme
+naturelle quand on recopie depuis `vercel.json` — **ne matche JAMAIS**.
+
+⚠️ **Et l'échec est totalement silencieux** : pas d'erreur Apache, pas
+d'avertissement, juste un 404 à la place de la redirection. Recopiées à la
+main, les 45 règles seraient parties cassées, et on ne l'aurait su qu'en
+voyant le trafic Google s'effondrer.
+
+La destination, elle, **garde** son slash : elle est lue comme un chemin
+absolu. Ne pas « harmoniser » les deux.
+
+### Ce qu'Apache fait mieux que Cloudflare Pages
+
+- **Conditionner par nom d'hôte** : la règle `X-Robots-Tag: noindex` réservée
+  à `test.` est traduite automatiquement, là où côté Cloudflare elle devait
+  être recréée à la main en Transform Rule.
+- **`DirectorySlash Off`** sert `/boutique` directement. Sans lui, Apache
+  répondrait par une redirection vers `/boutique/` sur **chaque page**, alors
+  que les liens du site et les URL canoniques sont sans slash.
+
+### Ce qu'aucun script ne rattrape
+
+🔴 **L'isolation** — c'est le seul point irréversible. Aujourd'hui une panne
+WordPress ne casse que le panier ; la vitrine continue de servir. Les deux
+moitiés sur la même machine, une panne WordPress ferme **toute** la boutique,
+y compris les vingt pages qui n'ont pas besoin de WordPress. C'est le
+bénéfice central du headless, et l'héberger chez IONOS l'annule.
+
+🟠 **Le CDN** — un mutualisé sert depuis une machine, avec 64 Mo de vidéos à
+encaisser à chaque visite.
+
+ℹ️ **Astro recopie bien les fichiers cachés** : vérifié en décembre 2026,
+`dist/.htaccess` est présent après `npm run build`. C'était la condition qui
+décidait de la faisabilité.
 
 ## 🎬 Vidéos : jamais d'`autoplay` dans le markup
 

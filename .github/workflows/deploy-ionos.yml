@@ -1,0 +1,131 @@
+# Construit le site et l'envoie sur un hébergement Apache (IONOS, Hostinger…).
+#
+# Pourquoi ce fichier existe : Vercel et Cloudflare Pages surveillent GitHub et
+# reconstruisent tout seuls. Un hébergement mutualisé, non — il sert ce qu'on
+# lui dépose. Sans cette chaîne, chaque correction de texte faite dans
+# /admin/ (Sveltia CMS) resterait invisible jusqu'à un envoi manuel de
+# fichiers. C'est elle qui rend le CMS utilisable sans intervention technique.
+#
+# ⚠️ CE WORKFLOW NE TOURNE PAS TANT QU'IL N'EST PAS CONFIGURÉ. Il lui faut les
+# secrets listés plus bas (Settings → Secrets and variables → Actions). Sans
+# eux, il échoue immédiatement avec un message explicite plutôt que d'envoyer
+# un site à moitié construit.
+#
+# Mode opératoire complet : docs/hebergement-ionos.md
+
+name: Déploiement IONOS
+
+on:
+  # Déclenchement manuel uniquement tant que la bascule n'est pas décidée.
+  # Pour un déploiement automatique à chaque modification, décommenter le
+  # bloc `push` ci-dessous — mais seulement une fois un premier envoi manuel
+  # validé, sinon la première erreur part directement en production.
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+
+concurrency:
+  # Deux déploiements en parallèle écriraient dans le même dossier distant.
+  group: deploy-ionos
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Vérifier que les secrets sont là
+        env:
+          HOST: ${{ secrets.IONOS_SFTP_HOST }}
+          USER: ${{ secrets.IONOS_SFTP_USER }}
+          PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+          REMOTE_DIR: ${{ secrets.IONOS_REMOTE_DIR }}
+        run: |
+          set -euo pipefail
+          missing=""
+          for v in HOST USER PASSWORD REMOTE_DIR; do
+            [ -n "${!v:-}" ] || missing="$missing IONOS_SFTP_$v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Secrets manquants :$missing — voir docs/hebergement-ionos.md"
+            exit 1
+          fi
+          # Garde-fou : `mirror --delete` SUPPRIME côté serveur ce qui n'existe
+          # pas en local. Pointé sur la racine, il effacerait le WordPress.
+          case "$REMOTE_DIR" in
+            ''|'/'|'.'|'./'|'~'|'~/')
+              echo "::error::IONOS_REMOTE_DIR=\"$REMOTE_DIR\" est la racine. Refusé : la synchronisation effacerait tout ce qui s'y trouve, WordPress compris. Utiliser un dossier dédié."
+              exit 1 ;;
+          esac
+
+      - run: npm ci
+
+      - name: Construire le site
+        env:
+          # Les PUBLIC_* sont figées au build : sans elles, le panier et les
+          # paiements sont muets sur le site publié. Elles sont aujourd'hui
+          # posées sur Vercel — il faut les recopier en secrets GitHub.
+          PUBLIC_WC_BASE_URL: ${{ secrets.PUBLIC_WC_BASE_URL }}
+          PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+          PUBLIC_STRIPE_ACCOUNT_ID: ${{ secrets.PUBLIC_STRIPE_ACCOUNT_ID }}
+          PUBLIC_PPCP_ENABLED: ${{ secrets.PUBLIC_PPCP_ENABLED }}
+          PUBLIC_PAYPAL_CLIENT_ID: ${{ secrets.PUBLIC_PAYPAL_CLIENT_ID }}
+          # Sans ces deux-là, sync-wc-stock.mjs se rabat sur le wc-live.json
+          # committé : le stock affiché peut être périmé.
+          WC_CONSUMER_KEY: ${{ secrets.WC_CONSUMER_KEY }}
+          WC_CONSUMER_SECRET: ${{ secrets.WC_CONSUMER_SECRET }}
+        run: npm run build
+
+      - name: Contrôler le build avant de l'envoyer
+        run: |
+          set -euo pipefail
+          # Le prebuild fait déjà échouer le build si une redirection manque.
+          # Ici on vérifie seulement que le résultat est bien là : un dist/
+          # vide ou sans .htaccess partirait sinon en production sans erreur.
+          test -f dist/index.html      || { echo "::error::dist/index.html absent"; exit 1; }
+          test -f dist/.htaccess       || { echo "::error::dist/.htaccess absent — les 301 et les en-têtes de sécurité manqueraient"; exit 1; }
+          test -f dist/sitemap-index.xml || { echo "::error::sitemap absent"; exit 1; }
+          echo "dist/ : $(find dist -type f | wc -l) fichiers, $(du -sh dist | cut -f1)"
+
+      - name: Envoyer sur l'hébergeur
+        env:
+          HOST: ${{ secrets.IONOS_SFTP_HOST }}
+          USERNAME: ${{ secrets.IONOS_SFTP_USER }}
+          PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+          REMOTE_DIR: ${{ secrets.IONOS_REMOTE_DIR }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+          # `mirror --reverse` envoie le local vers le distant.
+          #   --delete          retire côté serveur les fichiers supprimés ici
+          #                     (sinon une page dépubliée resterait en ligne)
+          #   --parallel=4      quatre transferts en parallèle
+          #   --verbose         trace chaque fichier, pour relire en cas d'échec
+          #
+          # ⚠️ `sftp:auto-confirm yes` accepte la clé du serveur sans la
+          # vérifier. Le contenu envoyé est public, donc rien de secret ne
+          # fuite, mais un interlocuteur usurpé pourrait servir autre chose.
+          # Pour supprimer cette confiance aveugle : épingler la clé dans un
+          # secret IONOS_SSH_KNOWN_HOSTS et remplacer cette ligne par
+          # `set sftp:connect-program "ssh -o UserKnownHostsFile=..."`.
+          lftp -c "
+            set sftp:auto-confirm yes;
+            set net:max-retries 3;
+            set net:timeout 20;
+            open -u '$USERNAME','$PASSWORD' sftp://$HOST;
+            mirror --reverse --delete --parallel=4 --verbose dist/ '$REMOTE_DIR';
+          "
+
+      - name: Rappel
+        run: |
+          echo "Déploiement terminé. À vérifier à la main :"
+          echo "  • une page produit s'affiche et le panier répond"
+          echo "  • une ancienne URL WordPress redirige bien (ex. /shop/la-fleche-ardente/)"
+          echo "  • les en-têtes de sécurité sont présents (curl -I)"
